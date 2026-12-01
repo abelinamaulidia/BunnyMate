@@ -314,6 +314,34 @@ textarea:focus-visible {
   line-height: 1;
 }
 
+/* ---------- Keterangan / alasan hasil prediksi ---------- */
+.alasan {
+  background: var(--bg);
+  border-left: 4px solid var(--pri);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+
+.alasan h4 {
+  font-family: Fredoka, Nunito, system-ui, sans-serif;
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.alasan p {
+  margin: 4px 0;
+}
+
+.alasan ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.alasan li {
+  margin: 2px 0;
+}
+
 .ok {
   color: var(--ok);
 }

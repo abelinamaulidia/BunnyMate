@@ -96,6 +96,37 @@
     return hitungFuzzy(umur(r), Number(r.berat), istirahat(r));
   }
 
+  /* ---------- Keterangan / alasan hasil prediksi ---------- */
+  function alasanPasangan(namaJ, fj, namaB, fb, skor) {
+    var kendala = [];
+
+    function cek(nama, f) {
+      if (f.m.uIdeal < 0.999) {
+        kendala.push(nama + " baru berusia " + fmt(f.U, 1) + " bulan (ideal ≥ 6 bulan).");
+      }
+      if (f.m.bIdeal < 0.999) {
+        kendala.push(nama + " baru " + fmt(f.B, 1) + " kg (ideal ≥ 3 kg).");
+      }
+      if (f.m.iSiap < 0.999) {
+        kendala.push(nama + " baru istirahat " + f.I + " hari (siap ≥ 30 hari).");
+      }
+    }
+
+    cek(namaJ, fj);
+    cek(namaB, fb);
+
+    var kesimpulan;
+    if (skor >= 75) {
+      kesimpulan = "Kedua kelinci memenuhi hampir semua kriteria, sehingga skor tinggi dan pasangan ini sangat layak dikawinkan.";
+    } else if (skor >= 60) {
+      kesimpulan = "Sebagian besar kriteria sudah terpenuhi, tetapi masih ada faktor yang perlu diperhatikan sebelum dikawinkan.";
+    } else {
+      kesimpulan = "Banyak kriteria belum terpenuhi, sehingga pasangan ini belum disarankan untuk dikawinkan sekarang.";
+    }
+
+    return { kesimpulan: kesimpulan, kendala: kendala };
+  }
+
   /* ---------- UI helpers ---------- */
   function toast(t) {
     var e = document.createElement("div");
@@ -219,6 +250,9 @@
         "</td><td>" + fmt(x.a) + "</td><td>" + fmt(x.z) + "</td></tr>";
     }).join("");
     var m = f.m;
+    var alasan = alasanFuzzy(f).map(function (t) {
+      return "<li>" + esc(t) + "</li>";
+    }).join("");
 
     return "<div class='card'><h3>" + esc(r.nama) + " <span class='mute'>(" + r.jk + ")</span></h3>" +
       "<p class='hint'>U = " + fmt(f.U, 1) + " bln · B = " + fmt(f.B, 1) + " kg · I = " +
@@ -231,7 +265,8 @@
       "</tbody></table></div>" +
       "<p><b>Z* = " + fmt(f.Z) + "</b> <span class='hint'>(Σα·z / Σα" +
       (f.den === 0 ? ", Σα = 0 sehingga Z* = 25" : "") +
-      ")</span></p></div>";
+      ")</span></p>" +
+      "<div class='alasan'><h4>Keterangan " + esc(r.nama) + "</h4><ul>" + alasan + "</ul></div></div>";
   }
 
   function viewPrediksi() {
@@ -257,6 +292,10 @@
         lastResult.skor = skor;
         lastResult.tgl = tg;
         lastResult.label = jd.label;
+
+        var ap = alasanPasangan(J.nama, fj, B.nama, fb, skor);
+        lastResult.alasan = ap.kesimpulan +
+          (ap.kendala.length ? " Faktor yang perlu diperhatikan: " + ap.kendala.join(" ") : "");
 
         out = "<div class='card'><div class='score " + jd.cls + "'>" + fmt(skor) + "</div>" +
           "<p><span class='pill " + jd.cls + "'>" + jd.label +
@@ -324,6 +363,7 @@
       return "<div class='card'><h3>" + name(p.j) + " × " + name(p.b) +
         " <span class='pill " + statusCls(p.status) + "'>" + p.status + "</span></h3>" +
         "<p>Skor " + fmt(p.skor) + " (" + p.label + ") · Rencana kawin: <b>" + tgl(p.tgl) + "</b></p>" +
+        (p.alasan ? "<p class='hint'>Alasan prediksi: " + esc(p.alasan) + "</p>" : "") +
         (p.ket ? "<p class='mute'>Keterangan: " + esc(p.ket) + "</p>" : "") +
         (acts ? "<div class='row'>" + acts + "</div>" : "") + "</div>";
     }).join("");
@@ -541,6 +581,7 @@
         label: lastResult.label,
         tgl: lastResult.tgl,
         status: "Menunggu",
+        alasan: lastResult.alasan || "",
         ket: ""
       });
       save();
